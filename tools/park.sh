@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.." || exit 1
 B=${BLENDER:-$(ls -d "/c/Program Files/Blender Foundation/Blender 5"*/blender.exe 2>/dev/null | tail -1)}
 G=${GODOT:-$(ls "$LOCALAPPDATA"/Microsoft/WinGet/Packages/GodotEngine*/Godot*console.exe 2>/dev/null | tail -1)}
 S=blender/minoru-park.blend; c=$1; shift
+[[ $c = test || $c = check ]] && [ ! -d game/.godot/imported ] && bash tools/park.sh import      # first run after cloning
 clean() { grep -E "SCRIPT ERROR|Traceback|Error:|FAIL|FLOAT|RESULT|note" | awk '!s[$0]++'; }
 game() { local t; t=$(timeout "${T:-110}" "$G" --path game --disable-vsync $HEADLESS -- --test "$@" </dev/null 2>&1); [ $? = 124 ] && t+=$'\nRESULT '"$1: FAIL timed out"; clean <<<"$t"; }
 scene() { "$B" -b $S -P "$@" </dev/null 2>&1 | clean; }

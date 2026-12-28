@@ -15,7 +15,7 @@ case $c in
  check) # everything that needs no window, side by side; fails if any part fails or stays silent
   O=$(mktemp -d); export HEADLESS=--headless
   for i in 0 1 2 3 4; do game walk $i 5 >"$O/walk$i" & done; wait
-  for i in 0 1 2 3; do game roam $i >"$O/roam$i" & done; game geese >"$O/geese" & game edges >"$O/edges" & wait
+  for i in 0 1 2 3; do game roam $i >"$O/roam$i" & done; game geese >"$O/geese" & game edges >"$O/edges" & game centre >"$O/centre" & wait
   if [ -f $S ]; then for i in 0 1 2 3; do scene blender/test_walk.py -- $i 4 >"$O/blender_walk$i" & done; scene blender/test_geese.py >"$O/blender_geese" & scene blender/test_floating.py >"$O/floating" & wait; else echo "skipped the Blender checks: run 'park.sh build blend' first"; fi
   bad=0; for f in "$O"/*; do grep -E "FAIL|FLOAT|ERROR|Traceback|RESULT" "$f"; grep -q "RESULT.*PASS" "$f" && ! grep -qE "FAIL|ERROR|Traceback" "$f" || { bad=1; echo "FAILED: $(basename "$f")"; }; done; [ $bad = 0 ] && echo "ALL PASS"; exit $bad;;
  *) sed -n 2p "$0";;

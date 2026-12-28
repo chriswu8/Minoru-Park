@@ -11,7 +11,7 @@ def foliage(m, core=False):
     t = N('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(GAME, 'assets', 'leaves.png'), check_existing=True); K(t.outputs[0], x.inputs[6]); g = N('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .35; K(t.outputs[1], g.inputs[0]); K(g.outputs[0], b.inputs['Alpha']); m.surface_render_method = 'DITHERED'; m.use_transparent_shadow = True
     # light glowing through the leaves; black (adds nothing) where the picture is cut away
     s = N('ShaderNodeBsdfTranslucent'); a = N('ShaderNodeAddShader'); h = N('ShaderNodeMix'); h.data_type = 'RGBA'; h.inputs[6].default_value = (0, 0, 0, 1); k = N('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = .55; out = next(n for n in T.nodes if n.type == 'OUTPUT_MATERIAL'); K(g.outputs[0], k.inputs[0]); K(k.outputs[0], h.inputs[0]); K(x.outputs[2], h.inputs[7]); K(h.outputs[2], s.inputs[0]); K(b.outputs[0], a.inputs[0]); K(s.outputs[0], a.inputs[1]); K(a.outputs[0], out.inputs[0])
-def finish(plants, parts, flocks):
+def finish(plants, parts, flocks, inside):
     S = bpy.context.scene; S.name = 'Minoru Park'
     with bpy.data.libraries.load(os.path.join(HERE, 'trees.blend')) as (src, dst): dst.meshes = list(src.meshes)
     for m in dst.meshes: m.use_fake_user = True           # the detailed trees are swapped in near the walker
@@ -49,6 +49,18 @@ def finish(plants, parts, flocks):
     for f in flocks:
         for i in range(f['n']):
             x, y, z = f['spots'][i * len(f['spots']) // f['n']]; o = bpy.data.objects.new(f'Goose {k}', bpy.data.meshes[('goose swim 3', 'goose dabble 2', 'goose swim 8')[i % 3] if f['water'] else ('goose graze 1', 'goose stand 3', 'goose sleep 0', 'goose graze 8', 'goose preen 4', 'goose walk 2')[i % 6]]); o.location = (x, y, z - .265 if f['water'] else z); o.rotation_euler = (0, 0, k * 2.4); gc.objects.link(o); k += 1
+    # people in the Centre for Active Living: one ready pose each here, walk_in_blender.py brings them to life
+    M = coll('Models'); M.hide_render = True
+    for k in ('active', 'casual'):
+        with bpy.data.libraries.load(os.path.join(HERE, k + '.blend')) as (src, dst): dst.objects = ['Rig', 'Body']; dst.actions = list(src.actions); names = list(src.actions)
+        for o, n in zip(dst.objects, ('Rig', 'Body')): o.name = f'{n} {k}'; M.objects.link(o)
+        for a, n in zip(dst.actions, names): a.name = f'{k} {n}'; a.use_fake_user = True
+        for m in dst.objects[1].data.materials: m.name = f'{k} {m.name}'
+        dst.objects[0].animation_data_clear(); dst.objects[0].location = (0, 0, -60)
+    bpy.data.texts.new('centre.json').write(json.dumps(inside)); bpy.data.texts['centre.json'].use_fake_user = True; coll('People')
+    import walk_in_blender; walk_in_blender.Folk().settle()
+    lamps = coll('Lamps')
+    for i, (x, y, z) in enumerate(inside['lamps']): l = bpy.data.lights.new(f'Lamp {i}', 'POINT'); l.energy = 260; l.color = (1, .95, .87); l.use_shadow = False; l.use_custom_distance = True; l.cutoff_distance = 17; l.shadow_soft_size = .5; o = bpy.data.objects.new(l.name, l); o.location = (x, y, z); lamps.objects.link(o)
     with bpy.data.libraries.load(os.path.join(HERE, 'person.blend')) as (src, dst): dst.objects = ['Rig', 'Body']; dst.actions = list(src.actions)
     for a in dst.actions: a.use_fake_user = True
     for o in dst.objects: W.objects.link(o)

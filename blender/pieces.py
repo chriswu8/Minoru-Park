@@ -9,8 +9,10 @@ MATS = {'grass': M('leafy_grass', 2.2, (.62, 1.12, .33), .30, .95, bump=.8), 'pa
     'brick_tan': M('brick_tan', 1.8), 'brick_red': M('brick_red', 1.8), 'clapboard': M('clapboard', 1.5), 'shingle': M('shingle', 2.2), 'seam_teal': M('seam_teal', 2.), 'seam_brown': M('seam_brown', 2.), 'seam_white': M('seam_white', 2.), 'render_white': M('render_white', 3.), 'render_grey': M('render_grey', 3.), 'roofing': M('roofing', 6.), 'stone': M('stone_pathway', 2.),
     'deck': M('wood_floor_deck', 2.4, (2.1, 1.95, 1.75), .22), 'glulam': M('fine_grained_wood', 1.6, (2.3, 1.75, 1.15), .35, .75), 'wood': M('fine_grained_wood', 1.2, (1.7, 1.35, 1.0), .30), 'bark': M('japanese_cedar_bark', 1.), 'boulder': M('rock_face', 2.6, (3.1, 3.05, 2.95), .12), 'granite': M('brushed_concrete', 1.6, (1.45, 1.45, 1.45), .2),
     **{n: M(n, 12.) for n in ('tower_brick', 'tower_white', 'tower_glass', 'office', 'house', 'shop')},
-    'falls': M(None, 1, (.52, .60, .63), rough=.25), 'hedgecore': M(None, 1, (.012, .028, .008), rough=1.), 'white': M(None, 1, (.82, .82, .80), rough=.55), 'black': M(None, 1, (.018, .018, .02), rough=.45), 'steel': M(None, 1, (.52, .53, .55), rough=.35, metal=.9), 'darkmetal': M(None, 1, (.06, .065, .07), rough=.45, metal=.6), 'greenmetal': M(None, 1, (.03, .10, .06), rough=.5), 'orange': M(None, 1, (.85, .22, .03), rough=.5), 'red': M(None, 1, (.55, .03, .03), rough=.5), 'yellow': M(None, 1, (.85, .55, .05), rough=.5), 'teal': M(None, 1, (.04, .42, .36), rough=.5), 'sky': M(None, 1, (.12, .48, .72), rough=.5), 'royal': M(None, 1, (.03, .09, .42), rough=.5), 'lime': M(None, 1, (.35, .58, .10), rough=.5), 'glass': M(None, 1, (.018, .025, .028), rough=.06, metal=.0, mirror=1), 'lampglass': M(None, 1, (.9, .88, .8), rough=.3, glow=.6), 'net': M(None, 1, (.75, .75, .75), net=1), 'mesh': M(None, 1, (.08, .09, .09), net=1), 'meshgreen': M(None, 1, (.02, .09, .05), net=.6), 'purple': M(None, 1, (.22, .06, .30), rough=.5), 'pink': M(None, 1, (.72, .16, .30), rough=.5), 'cream': M(None, 1, (.72, .66, .50), rough=.6), 'brown': M(None, 1, (.10, .05, .03), rough=.7), 'skybox': M(None, 1, (.35, .5, .6)), 'hill': M(None, 1, (.14, .20, .22), rough=1.), 'tyre': M(None, 1, (.012, .012, .013), rough=.8), **{f'car{i}': M(None, 1, c, rough=.22, metal=.25, mirror=.6) for i, c in enumerate(((.62, .63, .64), (.03, .03, .035), (.30, .31, .33), (.03, .07, .20), (.40, .02, .02), (.78, .78, .76)))}, 'skin': M(None, 1, (.45, .27, .18), rough=.55)}
+    'falls': M(None, 1, (.52, .60, .63), rough=.25), 'hedgecore': M(None, 1, (.012, .028, .008), rough=1.), 'white': M(None, 1, (.82, .82, .80), rough=.55), 'black': M(None, 1, (.018, .018, .02), rough=.45), 'steel': M(None, 1, (.52, .53, .55), rough=.35, metal=.9), 'darkmetal': M(None, 1, (.06, .065, .07), rough=.45, metal=.6), 'greenmetal': M(None, 1, (.03, .10, .06), rough=.5), 'orange': M(None, 1, (.85, .22, .03), rough=.5), 'red': M(None, 1, (.55, .03, .03), rough=.5), 'yellow': M(None, 1, (.85, .55, .05), rough=.5), 'teal': M(None, 1, (.04, .42, .36), rough=.5), 'sky': M(None, 1, (.12, .48, .72), rough=.5), 'royal': M(None, 1, (.03, .09, .42), rough=.5), 'lime': M(None, 1, (.35, .58, .10), rough=.5), 'glass': M(None, 1, (.018, .025, .028), rough=.06, metal=.0, mirror=1), 'lampglass': M(None, 1, (.9, .88, .8), rough=.3, glow=.6), 'net': M(None, 1, (.75, .75, .75), net=1), 'mesh': M(None, 1, (.08, .09, .09), net=1), 'meshgreen': M(None, 1, (.02, .09, .05), net=.6), 'purple': M(None, 1, (.22, .06, .30), rough=.5), 'pink': M(None, 1, (.72, .16, .30), rough=.5), 'cream': M(None, 1, (.72, .66, .50), rough=.6), 'brown': M(None, 1, (.10, .05, .03), rough=.7), 'skybox': M(None, 1, (.35, .5, .6)), 'hill': M(None, 1, (.14, .20, .22), rough=1.), 'tyre': M(None, 1, (.012, .012, .013), rough=.8), **{f'car{i}': M(None, 1, c, rough=.22, metal=.25, mirror=.6) for i, c in enumerate(((.62, .63, .64), (.03, .03, .035), (.30, .31, .33), (.03, .07, .20), (.40, .02, .02), (.78, .78, .76)))}, 'skin': M(None, 1, (.45, .27, .18), rough=.55),
+    'clear': M(None, 1, (.60, .72, .72), rough=.05, clear=1), 'poolwater': M(None, 1, (.05, .30, .38), water=2), 'pooltile': M('pooltile', 2., rough=.5), 'poolrim': M(None, 1, (.10, .24, .42), rough=.5), 'floortile': M('floortile', 3., rough=.6), 'gymfloor': M('gymfloor', 2.), 'floorwood': M('wood_floor_deck', 2.4, (2.3, 1.80, 1.22), .12, .6), 'spruce': M('wood_floor_deck', 2., (3.2, 2.60, 1.85), .10, .75, bump=.5), 'lanemark': M(None, 1, (.02, .03, .06), rough=.5), 'lamp': M(None, 1, (1., .96, .88), rough=.4, glow=2.2), 'fire': M(None, 1, (1., .32, .04), rough=.5, glow=3.), 'screen': M(None, 1, (.15, .55, .75), rough=.3, glow=.8), 'mirror': M(None, 1, (.75, .78, .80), rough=.04, metal=1., mirror=1)}
 Q = {}
+INDOOR = [False]
 SOLID = [True]
 XF = []            # stack of (turn, x, y, z): lets a building be modelled square and then put in place
 class placed:
@@ -21,6 +23,10 @@ class loose:
     """Things the walker passes through."""
     def __enter__(s): s.o = SOLID[0]; SOLID[0] = False
     def __exit__(s, *a): SOLID[0] = s.o
+class indoor:
+    """Things inside a building: kept as separate objects so the sun leaves them alone."""
+    def __enter__(s): INDOOR[0] = True
+    def __exit__(s, *a): INDOOR[0] = False
 def move(V):
     V = np.asarray(V, float).reshape(-1, 3).copy()
     for a, x, y, z, k in reversed(XF): c, s = math.cos(a), math.sin(a); V = np.column_stack([(V[:, 0] * c - V[:, 1] * s) * k + x, (V[:, 0] * s + V[:, 1] * c) * k + y, V[:, 2] * k + z])
@@ -34,7 +40,7 @@ def add(mat, V, F, uv=None, col=None, smooth=False, solid=None):
             if k in seen: G2.append(tuple(i + n for i in f)); twin = True
             else: seen.add(k); G2.append(tuple(f))
         if twin: V = np.concatenate([V, V]); F = G2; col = None if col is None else np.concatenate([col, col])
-    Q.setdefault((mat, SOLID[0] if solid is None else solid), []).append((move(V), F, uv, col, smooth))
+    Q.setdefault((mat, SOLID[0] if solid is None else solid, INDOOR[0]), []).append((move(V), F, uv, col, smooth))
 def box(a, b, mat, rot=0., about=None, **k):
     (x0, y0, z0), (x1, y1, z1) = a, b; V = np.array([(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], float)
     if rot: c = np.array(about if about is not None else ((x0 + x1) / 2, (y0 + y1) / 2)); s, q = math.sin(rot), math.cos(rot); d = V[:, :2] - c; V[:, :2] = c + np.column_stack([d[:, 0] * q - d[:, 1] * s, d[:, 0] * s + d[:, 1] * q])
@@ -82,6 +88,8 @@ def bmat(name):
     if m: return m
     d = MATS[name]; m = bpy.data.materials.new(name); m.use_nodes = True; T = m.node_tree; N, L = T.nodes.new, T.links.new; b = T.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = d['rough'] * .9; b.inputs['Metallic'].default_value = d['metal']; b.inputs['Base Color'].default_value = (*d['tint'], 1); m.diffuse_color = (*[min(1, c) for c in d['tint']], 1)
     if d.get('water'): b.inputs['Roughness'].default_value = .03; b.inputs['Base Color'].default_value = (.012, .022, .016, 1); n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.4; n.inputs['Detail'].default_value = 5; u = N('ShaderNodeBump'); u.inputs['Strength'].default_value = .06; co = N('ShaderNodeTexCoord'); L(co.outputs['Object'], n.inputs[0]); L(n.outputs[0], u.inputs['Height']); L(u.outputs[0], b.inputs['Normal'])
+    if d.get('clear'): b.inputs['Alpha'].default_value = .16; m.surface_render_method = 'BLENDED'
+    if d.get('water') == 2: b.inputs['Base Color'].default_value = (.05, .32, .40, 1); b.inputs['Alpha'].default_value = .42; m.surface_render_method = 'BLENDED'
     if d.get('net'):
         co, mp, w = N('ShaderNodeUVMap'), N('ShaderNodeVectorMath'), N('ShaderNodeTexChecker'); b.inputs['Alpha'].default_value = .22 if d['net'] == 1 else .55
     if d['tex']:
@@ -95,10 +103,10 @@ def bmat(name):
 def finish(chunk=80.):
     """Makes one object per 80 m square; solid ones stop the walker.  Returns {object: [materials]}."""
     parts = {}; tris = 0
-    for solid in (True, False):
+    for solid, inside in ((True, False), (False, False), (True, True), (False, True)):
         bins = {}
-        for (mat, s), L in Q.items():
-            if s != solid: continue
+        for (mat, s, i), L in Q.items():
+            if s != solid or i != inside: continue
             for V, F, uv, col, sm in L:
                 if not len(F): continue
                 FA = F if isinstance(F, np.ndarray) else None; big = len(F) > 4000
@@ -117,7 +125,7 @@ def finish(chunk=80.):
                 else:                                   # lay the picture on by the way the face points, true to size
                     P = V[a]; q = nn[fi]; up = np.abs(q[:, 2]) > .80; hx = np.column_stack([-q[:, 1], q[:, 0]]); hx /= np.maximum(np.linalg.norm(hx, axis=1, keepdims=True), 1e-9); vs = np.sqrt(np.maximum(1e-4, 1 - q[:, 2] ** 2)); u = np.where(up[:, None], P[:, :2], np.column_stack([(P[:, :2] * hx).sum(1), P[:, 2] / np.maximum(vs, .35)])) / size
                 idx.append(a + base); cnt.append(n); mi.append(np.full(len(n), names.index(mat))); UV.append(u); SM.append(np.full(len(n), sm)); base += len(V)
-            VV, C, idx, cnt, mi, UV, SM = (np.concatenate(q) for q in (VV, C, idx, cnt, mi, UV, SM)); n = f"{'s' if solid else 'd'}_{k[0]}_{k[1]}".replace('-', 'm'); me = bpy.data.meshes.new(n); me.vertices.add(len(VV)); me.vertices.foreach_set('co', VV.astype(np.float32).ravel()); me.loops.add(len(idx)); me.loops.foreach_set('vertex_index', idx.astype(np.int32)); me.polygons.add(len(cnt)); me.polygons.foreach_set('loop_start', np.concatenate([[0], np.cumsum(cnt)[:-1]]).astype(np.int32)); me.polygons.foreach_set('material_index', mi.astype(np.int32)); me.polygons.foreach_set('use_smooth', SM.astype(bool))
+            VV, C, idx, cnt, mi, UV, SM = (np.concatenate(q) for q in (VV, C, idx, cnt, mi, UV, SM)); n = f"{'s' if solid else 'd'}_{k[0]}_{k[1]}".replace('-', 'm') + ('_in' if inside else ''); me = bpy.data.meshes.new(n); me.vertices.add(len(VV)); me.vertices.foreach_set('co', VV.astype(np.float32).ravel()); me.loops.add(len(idx)); me.loops.foreach_set('vertex_index', idx.astype(np.int32)); me.polygons.add(len(cnt)); me.polygons.foreach_set('loop_start', np.concatenate([[0], np.cumsum(cnt)[:-1]]).astype(np.int32)); me.polygons.foreach_set('material_index', mi.astype(np.int32)); me.polygons.foreach_set('use_smooth', SM.astype(bool))
             me.uv_layers.new(name='UVMap').data.foreach_set('uv', UV.astype(np.float32).ravel()); me.attributes.new('Col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', C.astype(np.float32).ravel()); me.color_attributes.active_color = me.color_attributes['Col']
             for m in names: me.materials.append(bmat(m))
             me.update(calc_edges=True); me.validate(clean_customdata=False); o = bpy.data.objects.new(n, me); parts[n] = names; tris += int((cnt - 2).sum()); COLL.objects.link(o)

@@ -8,7 +8,7 @@ const PLACES := [
 	{name = "Minoru Lakes", at = [-36, 350.5], look = [-10, 300]}, {name = "Island boardwalk", at = [9, 313], look = [-20, 309]}, {name = "Zigzag bridge", at = [3, 263.3], look = [-30, 262]}, {name = "South lake boardwalk", at = [-29.5, 191], look = [-30, 215]},
 	{name = "Minoru Chapel", at = [-113, 136.4], look = [-152, 113]}, {name = "Conifer woods", at = [-22, 135], look = [40, 142]}, {name = "Bowling greens", at = [24, 270], look = [50, 290]}, {name = "Latrace Field", at = [-79, 14], look = [-140, -30]},
 	{name = "Cricket oval", at = [-30, -47], look = [0, 30]}, {name = "Clement Track", at = [-46, -190], look = [20, -250]}, {name = "Tennis courts", at = [-190.5, -92], look = [-205, -130]}, {name = "Ball diamond", at = [-72, -74], look = [-120, -120]},
-	{name = "Playground", at = [16, -166], look = [31, -140]}, {name = "Centre for Active Living", at = [-64, -262], look = [-90, -268]}, {name = "Minoru Arenas", at = [92, -258], look = [92, -240]}, {name = "Library and Cultural Centre", at = [204, -277], look = [226, -262]}, {name = "Gateway Theatre", at = [-186, 97], look = [-212, 124]}]
+	{name = "Playground", at = [16, -166], look = [31, -140]}, {name = "Centre for Active Living", at = [-66, -270.7], look = [-90, -270.7]}, {name = "Swimming pools", at = [-134.7, -253.2], look = [-150, -262]}, {name = "Fitness centre", at = [-93, -309], look = [-86, -330]}, {name = "Minoru Arenas", at = [92, -258], look = [92, -240]}, {name = "Library and Cultural Centre", at = [204, -277], look = [226, -262]}, {name = "Gateway Theatre", at = [-186, 97], look = [-212, 124]}]
 const X0 := -300.0
 const X1 := 300.0
 const Y0 := -400.0
@@ -117,9 +117,9 @@ func _map() -> void:
 		b.name = "P%d" % i
 		b.text = "%d   %s" % [i + 1, p.name]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(330, 40)
+		b.custom_minimum_size = Vector2(330, 36)
 		b.add_theme_font_size_override("font_size", 17)
-		b.position = Vector2(700, 76 + i * 45)
+		b.position = Vector2(700, 70 + i * 42)
 		b.pressed.connect(func(): go.emit(p); resume())
 		map.add_child(b)
 		i += 1

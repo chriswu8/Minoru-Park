@@ -34,7 +34,7 @@ winget install BlenderFoundation.Blender
 | Key | Action |
 |---|---|
 | W A S D, mouse | Walk, look |
-| Shift, Space | Run, hop |
+| Shift, Space | Run (or swim faster), hop |
 | Mouse wheel | Move the camera closer or further |
 | V | See through the visitor's eyes, or from behind |
 | M | Map and quick travel (game only) |
@@ -45,6 +45,7 @@ If the picture is not smooth, the game lowers its drawing resolution by itself a
 ## What is in it
 
 - The lakes, boardwalk and bridges, the chapel and its garden, the library, theatre, arenas, sports fields and playground
+- The Centre for Active Living, open to walk through: lobby and bistro, two 25 m pools, leisure and hot pools, saunas, fitness centre, studio and seniors lounge, with people swimming, cycling, rowing, lifting and stretching. Step into a pool to swim. The features are the centre's own; the room layout is imagined
 - Canada geese that graze, stroll, preen, sleep, swim and feed, and move aside when you come close
 - Other people out for a walk, and a map for jumping between 17 places
 
@@ -63,7 +64,7 @@ Heights are estimated, because the site is almost flat. Building interiors are n
 
 ## Changing the park
 
-`blender/heroes.py` holds the landmarks, `props.py` the furniture and `geese.py` the places geese use. In Git Bash:
+`blender/heroes.py` holds the landmarks, `centre.py` the inside of the Centre for Active Living, `props.py` the furniture and `geese.py` the places geese use. In Git Bash:
 
 ```bash
 bash tools/park.sh build game blend   # rebuild both versions

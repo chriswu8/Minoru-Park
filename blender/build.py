@@ -19,7 +19,7 @@ wood = np.array([0.] * len(V2)); con = np.array([(t[1], t[2]) for t in L.plant()
 for i in range(0, len(V2), 5000): wood[i:i + 5000] = np.clip(np.exp(-((V2[i:i + 5000, None] - con) ** 2).sum(2) / 26).sum(1) * 1.5 - .15, 0, 1)
 for k, name in enumerate(G.CLASS):
     t = T[cl == k]
-    if not len(t): continue
+    if not len(t) or name == 'void': continue
     zz = z + G.LOW.get(name, 0); mat = name
     if name == 'water': zz = np.where(wet, -.12 - np.minimum(1.5, shore * .55), np.where(up, z - .15 - np.minimum(.6, us * .5), z)); mat = 'bed'
     V = np.column_stack([V2, zz]); add(mat, V, t, col=np.column_stack([np.ones(len(V)), wood if name == 'grass' else 0 * wood, 0 * wood, np.ones(len(V))]), smooth=True, solid=True)
@@ -63,6 +63,11 @@ GRASS = lambda x, y: not (G.within(np.array([[x, y]]), G.LAKE)[0] and not any(G.
 ROOM = lambda x, y: min(G.seg_dist(np.array([[x, y]]), p, False)[0] - w / 2 for _, _, p, w in L.paths) > .45
 trees = [t for t in L.plant() if ROOM(t[1], t[2]) and (not L.inside(L.PARK, t[1], t[2]) or GRASS(t[1], t[2]))]; tz = np.min([G.height([(t[1] + a, t[2] + b) for t in trees]) for a, b in ((0, 0), (.45, 0), (-.45, 0), (0, .45), (0, -.45))], axis=0)
 keep = [i for i, t in enumerate(trees) if not any(G.within(np.array([[t[1], t[2]]]), b[2])[0] for b in L.buildings if abs(b[2][0][0] - t[1]) < 120 and abs(b[2][0][1] - t[2]) < 120)]
+# a crown must not reach through the glass of the centre
+SIZE = json.load(open(os.path.join(P.GAME, 'assets', 'trees.json')))['plants']; MC = L.closed(L.BY[30594195][1])
+for i in keep:
+    t = trees[i]; r = SIZE.get(t[0] + '_0', {}).get('r')
+    if r and abs(t[1] + 115) < 70 and abs(t[2] + 280) < 90: d = G.seg_dist(np.array([(t[1], t[2])]), MC)[0] - .4; trees[i] = (*t[:4], min(t[4], max(.3, d / r)), *t[5:])
 plants = [[t[0], t[1], t[2], round(float(tz[i]) - .08, 2), t[3], t[4], t[5]] for i, t in ((i, trees[i]) for i in keep)]
 if heroes: plants += heroes.greenery()
 parts = P.finish()
@@ -84,4 +89,4 @@ if 'game' in jobs:
     json.dump(dict(parts=parts, materials=mats, plants=plants, paths=paths, park=L.PARK, lake=G.LAKE, isles=G.ISLES, water=G.WATER, geese=FLOCKS, **(heroes.extra() if heroes else {})), open(os.path.join(W, 'park.json'), 'w'), separators=(',', ':')); print('game files', round(time.time() - T0, 1))
     import maps; maps.save(plants, z, V2, T)
 if 'blend' in jobs:
-    import blendfile; blendfile.finish(plants, parts, FLOCKS)
+    import blendfile; blendfile.finish(plants, parts, FLOCKS, heroes.centre.extra())

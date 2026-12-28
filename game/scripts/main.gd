@@ -7,6 +7,7 @@ var park := Park.new()
 var walker := ParkWalker.new()
 var crowd := Crowd.new()
 var flock := Flock.new()
+var centre := Centre.new()
 var hud := ParkHud.new()
 var cam: Camera3D
 
@@ -33,6 +34,8 @@ func _ready() -> void:
 	crowd.start(park)
 	add_child(flock)
 	flock.start(park, walker)
+	add_child(centre)
+	centre.start(park, walker)
 	add_child(hud)
 	hud.go.connect(travel)
 	cam = walker.camera

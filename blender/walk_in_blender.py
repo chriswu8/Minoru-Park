@@ -3,7 +3,7 @@
 import bpy, json, math, random, time
 from mathutils import Vector, Euler
 from mathutils.bvhtree import BVHTree
-UP, DOWN = Vector((0, 0, 1)), Vector((0, 0, -1)); R, STEP, WALK, RUN, WATER = .25, .42, 3.2, 10., -.38
+UP, DOWN = Vector((0, 0, 1)), Vector((0, 0, -1)); R, STEP, WALK, RUN, WATER = .25, .42, 2.4, 10., -.38
 
 class Flock:
     """The Canada geese: the same habits as in the game, shown by swapping ready-posed models."""
@@ -70,6 +70,66 @@ class Flock:
             n, sec = s.LOOP[a]; b['ph'] = (b['ph'] + dt * (max(b['v'], .22) / .42 if a == 'walk' else (1 + 2 * b['v']) / sec if a == 'swim' else 1 / sec)) % 1.; me = me or s.mesh[a][int(b['ph'] * n) % n]; o = b['o']
             if o.data != me: o.data = me
             o.location = (b['x'], b['y'], WATER - .265 if wet else b['z']); o.rotation_euler = (0, 0, b['face'])
+# name: metres per full cycle (as in make_person.py), used up to this speed
+GAITS = dict(walk=(1.36, 1.8), brisk=(1.72, 2.9), jog=(2.35, 5.5), run=(4.3, 1e9))
+def gait(v): return next(n for n, (_, top) in GAITS.items() if v < top)
+class Folk:
+    """Swimmers, people exercising and sitting in the Centre for Active Living.  Every posture becomes a model the first time it is needed."""
+    # frames in the movement, models made from it, seconds it takes
+    LOOP = dict(idle=(120, 8, 4.), walk=(30, 15, 1.), brisk=(30, 15, 1.), jog=(30, 15, 1.), run=(30, 15, 1.), sit=(180, 15, 6.), swim=(44, 22, 1.5), tread=(60, 15, 2.), stand_water=(90, 18, 3.), bike=(30, 15, 1.), row=(60, 20, 2.), curl=(90, 22, 3.), squat=(100, 20, 3.3), press=(80, 16, 2.7), yoga=(480, 48, 16.))
+    TONES = ((.44, .26, .17), (.60, .38, .27), (.24, .13, .08), (.52, .33, .22)); BRIGHT = ((.05, .12, .36), (.42, .04, .06), (.03, .27, .27), (.55, .22, .03), (.30, .06, .26), (.05, .05, .06), (.52, .50, .46), (.10, .28, .08)); HAIR = ((.02, .015, .012), (.09, .045, .02), (.35, .33, .31), (.22, .12, .04)); CAPS = ((.6, .6, .58), (.05, .14, .45), (.6, .35, .03), (.5, .05, .08))
+    def __init__(s):
+        D = json.loads(bpy.data.texts['centre.json'].as_string()); s.water = D['centre']['water']; s.pools = D['pools']; R = random.Random(31); s.folk = []; have = {o.name: o for o in bpy.data.collections['People'].objects}
+        for i, f in enumerate(D['folk']): s.folk.append(s.one(f'Person {i}', f, R, have))
+        s.you = s.one('Swimmer', dict(act='swim', wear='swim', x=0, y=0, z=0, face=0), random.Random(4), have); s.you['o'].hide_viewport = True
+    def one(s, name, f, R, have):
+        kind = 'casual' if f['wear'] == 'street' else 'active'; c = s.outfit(f['wear'], R); q = dict(f=f, kind=kind, ph=f.get('step', R.random()), at=f.get('at', 0.), rate=f.get('rate', R.uniform(.9, 1.1)), size=R.uniform(.94, 1.03), face=f['face'])
+        if name in have: q['o'] = have[name]; return q
+        o = q['o'] = bpy.data.objects.new(name, s.model(kind, s.act(q)[0], 0)); bpy.data.collections['People'].objects.link(o); o.scale = (q['size'],) * 3
+        for slot in o.material_slots:
+            n = slot.material.name.split(' ')[-1]; col = c.get(n)
+            if col: k = f"{kind} {n} {' '.join(f'{v:.2f}' for v in col)}"; m = bpy.data.materials.get(k) or s.dye(slot.material, k, col); slot.link = 'OBJECT'; slot.material = m
+        return q
+    def dye(s, m, name, col): m = m.copy(); m.name = name; next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (*col, 1); return m
+    def outfit(s, wear, R):
+        t = R.choice(s.TONES); c = dict(skin=t, face=t, hair=R.choice(s.HAIR), top=R.choice(s.BRIGHT), shorts=s.BRIGHT[R.choice((0, 2, 5, 5))], jeans=R.choice(((.035, .055, .105), (.05, .05, .055), (.22, .18, .12))))
+        if wear == 'swim': c |= dict(shoes=t, soles=t, shorts=c['top'], hair=R.choice(s.CAPS) if R.random() < .6 else c['hair'])
+        if wear == 'guard': c |= dict(top=(.55, .03, .03), shorts=(.04, .05, .09))
+        return c
+    def model(s, kind, act, i, make=True):
+        """The figure in one posture, or None if it is not ready and may not be made now."""
+        n = f'{kind} {act} {i}'; me = bpy.data.meshes.get(n)
+        if me or not make: return me
+        rig, body = bpy.data.objects['Rig ' + kind], bpy.data.objects['Body ' + kind]; N, k, _ = s.LOOP[act]; rig.pose.apply_pose_from_action(bpy.data.actions[f'{kind} {act}'], evaluation_time=1 + N * i / k); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(body.evaluated_get(bpy.context.evaluated_depsgraph_get())); me.name = n; return me
+    def act(s, q):
+        """Which movement this is, and how many times a second it repeats."""
+        f = q['f']; a = f['act']
+        if a == 'swim': return a, f.get('v', 1) / 2.1
+        if a == 'walk': g = gait(f['v']); return g, f['v'] / GAITS[g][0]
+        a = 'idle' if a == 'stand' else a; return a, q['rate'] / s.LOOP[a][2]
+    def lap(s, q, dt):
+        """There and back along x, keeping to one side each way."""
+        f = q['f']; l = f['x1'] - f['x0']; q['at'] = (q['at'] + f['v'] * dt) % (2 * l); out = q['at'] < l; wet = f['act'] == 'swim'; side = .5 if wet else .35
+        q['face'] += math.remainder((-1 if out else 1) * math.pi / 2 - q['face'], 2 * math.pi) * (1 - math.exp(-4 * dt)) if dt else (-1 if out else 1) * math.pi / 2 - q['face']; y = f['y'] - (.5 if wet else 0) + (-side if out else side); q['y'] = y if not dt else q['y'] + (y - q['y']) * (1 - math.exp(-6 * dt)); return Vector((f['x0'] + (q['at'] if out else 2 * l - q['at']), q['y'], s.water if wet else f['z']))
+    def settle(s):
+        for q in s.folk: f = q['f']; q['o'].location = s.lap(q, 0) if 'x0' in f else (f['x'], f['y'], f['z']); q['o'].rotation_euler = (0, 0, q['face'])
+    def swimming(s, p): return abs(p.z - s.water) < .06 and any(s.inside(t, p) for t in s.pools)
+    def inside(s, t, p):
+        r = False
+        for (ax, ay), (bx, by) in zip(t, t[1:] + t[:1]):
+            if (ay > p.y) != (by > p.y) and p.x < (bx - ax) * (p.y - ay) / (by - ay) + ax: r = not r
+        return r
+    def step(s, dt, p):
+        new = 2                                                     # models made per picture, so that nothing stutters
+        for q in s.folk:
+            f, o = q['f'], q['o']
+            if math.hypot(o.location.x - p.x, o.location.y - p.y) > 45: continue
+            a, rate = s.act(q); q['ph'] = (q['ph'] + dt * rate) % 1.; me = s.model(q['kind'], a, int(q['ph'] * s.LOOP[a][1]) % s.LOOP[a][1], False)
+            if not me and new: new -= 1; me = s.model(q['kind'], a, int(q['ph'] * s.LOOP[a][1]) % s.LOOP[a][1])
+            if me and o.data != me: o.data = me
+            if 'x0' in f:
+                if 'y' not in q: q['y'] = o.location.y
+                o.location = s.lap(q, dt); o.rotation_euler = (0, 0, q['face'])
 class Walker:
     """The visitor's movement: no windows or keys in here, so it can be tested on its own."""
     def __init__(s):
@@ -80,7 +140,7 @@ class Walker:
         s.wall = s._tree(ob['barriers']); s.shore = json.loads(bpy.data.texts['lake.json'].as_string()); s.cells = {tuple(map(int, k.split(','))): v for k, v in json.loads(bpy.data.texts['trees.json'].as_string()).items()}; s.trunks = [(q[1], q[2], q[7], q[0]) for v in s.cells.values() for q in v]; s.full = {}; s.blocks = []
         for o in ob:
             if o.type == 'MESH' and (o.name[:2] in ('s_', 'd_') or o.name[:6] in ('trees ', 'shrubs')): B = o.bound_box; s.blocks.append((o, (B[0][0] + B[6][0]) / 2, (B[0][1] + B[6][1]) / 2, min(60, math.hypot(B[6][0] - B[0][0], B[6][1] - B[0][1]) / 2)))
-        s.rig, s.camera = ob['Rig'], ob['Follow camera']; s.settle(); s.flock = Flock(s.floor)
+        s.rig, s.camera = ob['Rig'], ob['Follow camera']; s.settle(); s.flock = Flock(s.floor); s.folk = Folk(); s.tall = 1.62; s.wet = False
     def lake(s, q):
         """Is this spot inside the lake?  Hollows and ditches elsewhere may be just as low, but they are dry."""
         r = False; L = s.shore
@@ -137,19 +197,20 @@ class Walker:
             return
         s.p.x, s.p.y = q.x, q.y
     def step(s, move, run, jump, dt):
-        want = Vector((move[0], move[1], 0)); want = want.normalized() * (RUN if run else WALK) if want.length > .01 else want; c, k = math.cos(s.yaw), math.sin(s.yaw); want = Vector((want.x * c - want.y * k, want.x * k + want.y * c, 0)); s.push(want, jump, dt)
+        want = Vector((move[0], move[1], 0)); want = want.normalized() * ((2.4 if run else 1.4) if s.wet else RUN if run else WALK) if want.length > .01 else want; c, k = math.cos(s.yaw), math.sin(s.yaw); want = Vector((want.x * c - want.y * k, want.x * k + want.y * c, 0)); s.push(want, jump, dt)
     def push(s, want, jump, dt):
         if s.trees_at is None or (s.p - s.trees_at).length > 4: s.trees_at = s.p.copy(); s.close = [t for t in s.trunks if abs(t[0] - s.p.x) < 8 and abs(t[1] - s.p.y) < 8]; s.sharpen()
         s.v = s.v.lerp(want, 1 - math.exp(-9 * dt)); d = s.v * dt; n = max(1, math.ceil(d.length / .12))
         for _ in range(n): s.go(d / n)
         z = s.floor(s.p); z = -9 if z is None else z
-        if jump and s.on: s.vz = 3.5; s.on = False
+        if jump and s.on and not s.wet: s.vz = 3.5; s.on = False
         if s.on and s.p.z - z < .45: s.p.z = z
         else:
             s.on = False; s.vz -= 10.5 * dt; s.p.z += s.vz * dt
             if s.p.z <= z and s.vz < 0: s.p.z = z; s.vz = 0; s.on = True
         if s.p.z < WATER - .3 and s.lake(s.p) or s.p.z < -8: s.p = s.dry.copy(); s.vz = 0
         elif s.on: s.dry = s.p.copy()
+        s.wet = s.on and s.folk.swimming(s.p)                       # the surface of a pool carries you
     detail = 5.
     def sharpen(s):
         """Full trees in the blocks around the walker, simple ones further off."""
@@ -176,18 +237,19 @@ class Walker:
         for o, *_ in s.blocks: o.visible_shadow = True
         s.full = {}; s.trees_at = None
     def show(s, dt):
-        s.flock.step(dt, s.p)
-        v = Vector((s.v.x, s.v.y)).length; now = 'idle' if v < .25 else 'walk' if v < 4 else 'run'
+        s.flock.step(dt, s.p); s.folk.step(dt, s.p)
+        v = Vector((s.v.x, s.v.y)).length; now = 'idle' if v < .25 else gait(v)
         if v > .3: a = math.atan2(-s.v.x, s.v.y); s.face += math.remainder(a - s.face, 2 * math.pi) * (1 - math.exp(-9 * dt))
         if now != s.now: s.now = now; s.fade = 0.
-        N = dict(idle=120, walk=30, run=21)[now]; s.t = (s.t + dt * dict(idle=.25, walk=v / (1.42 * max(1, (v / 1.75) ** .55)), run=v / (2.75 * max(1, (v / 5.2) ** .7)))[now]) % 1.; s.fade = min(1, s.fade + dt * 5); rig = s.rig
+        N = Folk.LOOP[now][0]; s.t = (s.t + dt * (.25 if now == 'idle' else v / (2.1 if s.wet else GAITS[now][0]))) % 1.; s.fade = min(1, s.fade + dt * 5); rig = s.rig
         # blend from the last pose so changes of pace are smooth
         old = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in rig.pose.bones} if s.fade < 1 else None
         rig.pose.apply_pose_from_action(bpy.data.actions[now], evaluation_time=1 + s.t * N)
         if old:
             k = 1 - math.exp(-14 * dt)
             for b in rig.pose.bones: q, l = old[b.name]; b.rotation_quaternion = q.slerp(b.rotation_quaternion, k); b.location = l.lerp(b.location, k)
-        rig.location = s.p; rig.rotation_euler = (0, 0, s.face); body = bpy.data.objects['Body']; body.hide_viewport = s.first; e = Euler((math.pi / 2 + s.pitch, 0, s.yaw)); b = e.to_matrix(); eye = s.p + UP * 1.62
+        rig.location = s.p; rig.rotation_euler = (0, 0, s.face); body = bpy.data.objects['Body']; body.hide_viewport = s.first or s.wet; you = s.folk.you['o']; you.hide_viewport = s.first or not s.wet; s.tall += ((.35 if s.first else .7) * s.wet + 1.62 * (not s.wet) - s.tall) * (1 - math.exp(-5 * dt)); e = Euler((math.pi / 2 + s.pitch, 0, s.yaw)); b = e.to_matrix(); eye = s.p + UP * s.tall
+        if s.wet: a = 'swim' if v > .25 else 'tread'; me = s.folk.model('active', a, int(s.t * s.folk.LOOP[a][1]) % s.folk.LOOP[a][1]); you.data = me; you.location = s.p; you.rotation_euler = (0, 0, s.face)
         if s.first: s.camera.location = eye
         else:
             pivot = eye + Vector((math.cos(s.yaw), math.sin(s.yaw), 0)) * .28; d = (b @ Vector((0, .12, s.zoom))).normalized(); h = s.ray(pivot, d, s.zoom + .25); l = max(.7, h[3] - .25) if h else s.zoom; s.cam = min(l, s.cam + (l - s.cam) * (1 - math.exp(-4 * dt))); s.camera.location = pivot + d * s.cam; s.camera.location.z = max(s.camera.location.z, WATER + .25)
@@ -224,12 +286,12 @@ class MINORU_OT_walk(bpy.types.Operator):
             s.w.step((('r' in s.held) - ('l' in s.held), ('f' in s.held) - ('b' in s.held)), s.run or e.shift, s.jump, dt); s.jump = False; s.w.show(dt); s.area.tag_redraw()
         return {'RUNNING_MODAL'}
     def stop(s, c):
-        sp = s.area.spaces.active; sp.overlay.show_overlays, sp.show_gizmo, sp.shading.type, _ = s.keep; c.scene.render.resolution_x, c.scene.render.resolution_y = s.res; c.scene.eevee.shadow_resolution_scale, c.scene.render.preview_pixel_size = s.eevee; c.window_manager.event_timer_remove(s.timer); c.window.cursor_modal_restore(); c.workspace.status_text_set(None); bpy.data.objects['Body'].hide_viewport = False; s.w.relax(); MINORU_OT_walk.live = None; return {'FINISHED'}
+        sp = s.area.spaces.active; sp.overlay.show_overlays, sp.show_gizmo, sp.shading.type, _ = s.keep; c.scene.render.resolution_x, c.scene.render.resolution_y = s.res; c.scene.eevee.shadow_resolution_scale, c.scene.render.preview_pixel_size = s.eevee; c.window_manager.event_timer_remove(s.timer); c.window.cursor_modal_restore(); c.workspace.status_text_set(None); bpy.data.objects['Body'].hide_viewport = False; bpy.data.objects['Swimmer'].hide_viewport = True; s.w.relax(); MINORU_OT_walk.live = None; return {'FINISHED'}
 class MINORU_PT_walk(bpy.types.Panel):
     bl_label = 'Minoru Park'; bl_idname = 'MINORU_PT_walk'; bl_space_type = 'VIEW_3D'; bl_region_type = 'UI'; bl_category = 'Walk'
     def draw(s, c):
         s.layout.operator('minoru.walk', icon='PLAY')
-        for t in ('W A S D  walk', 'Shift  run', 'Space  hop', 'Mouse  look', 'Wheel  zoom', 'V  change view', 'Esc  stop'): s.layout.label(text=t)
+        for t in ('W A S D  walk', 'Shift  run', 'step into a pool to swim', 'Space  hop', 'Mouse  look', 'Wheel  zoom', 'V  change view', 'Esc  stop'): s.layout.label(text=t)
 def register():
     for k in (MINORU_OT_walk, MINORU_PT_walk): bpy.utils.register_class(k)
 def begin():

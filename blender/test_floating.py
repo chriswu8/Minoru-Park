@@ -2,7 +2,7 @@
 import bpy,sys,numpy as np,collections
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-GR={'grass','path','concrete','pavers','asphalt','turf','blue','clay','court','rubber','sand','bed','courtgreen','kerb'}; SKIP={'water','line','lineyellow','lineblue','falls'}
+GR={'grass','path','concrete','pavers','asphalt','turf','blue','clay','court','rubber','sand','bed','courtgreen','kerb','floortile','gymfloor','floorwood','pooltile'}; SKIP={'water','poolwater','line','lineyellow','lineblue','falls'}
 V=[];F=[];M=[];b=0
 for o in bpy.data.objects:
     if o.type!='MESH' or o.name[:2] not in('s_','d_'): continue

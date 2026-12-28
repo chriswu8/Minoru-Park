@@ -78,7 +78,7 @@ CRESCENT = _crescent()
 OVAL = (-6.5, -243.6, 40.5)          # centre and half length of the straights, read off the satellite view
 MOUND = (-99.5, -99.)
 def oval(r, n=40): cx, cy, h = OVAL; return [(cx + r * math.cos(a), cy + h + r * math.sin(a)) for a in np.linspace(0, math.pi, n)] + [(cx + r * math.cos(a), cy - h + r * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, n)]
-CLASS = ['grass', 'path', 'concrete', 'pavers', 'kerb', 'asphalt', 'turf', 'blue', 'clay', 'court', 'water', 'rubber', 'sand', 'courtgreen']
+CLASS = ['grass', 'path', 'concrete', 'pavers', 'kerb', 'asphalt', 'turf', 'blue', 'clay', 'court', 'water', 'rubber', 'sand', 'courtgreen', 'void']
 LOW = {'asphalt': -.13}
 def shapes():
     """(priority, class, polygon) for everything drawn on the ground."""
@@ -106,6 +106,7 @@ def shapes():
     add(24, 'clay', *strip(L.closed(L.BY[1079337153][1]) + L.closed(L.BY[1079337153][1])[:1], .1))
     f = [q for q in L.closed(L.BY[255867440][1])]; add(23.5, 'clay', *strip(f + f[:1], 3.4))
     c = MOUND; add(24, 'clay', [(c[0] + 14.4, c[1] + 14.4)] + [(c[0] + max(-99, min(14.4, 29 * math.cos(a))), c[1] + min(14.4, 29 * math.sin(a))) for a in np.linspace(math.radians(150), math.radians(300), 24)]); add(25, 'turf', [(c[0] + 11, c[1] + 11), (c[0] - 13.5, c[1] + 13.5), (c[0] - 13.5, c[1] - 13.5), (c[0] + 11, c[1] - 13.5)]); add(26, 'clay', [(c[0] + 2.7 * math.cos(a), c[1] + 2.7 * math.sin(a)) for a in np.linspace(0, 6.28, 18)[:-1]], [(c[0] + 17 + 4 * math.cos(a), c[1] + 17 + 4 * math.sin(a)) for a in np.linspace(0, 6.28, 18)[:-1]])
+    add(50, 'void', L.closed(L.BY[30594195][1]))                # the centre has its own floor, with pools sunk into it
     add(40, 'water', LAKE, UPPER); add(41, 'grass', *ISLES)
     return S
 def inner(p, d):

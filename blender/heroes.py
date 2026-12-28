@@ -1,6 +1,6 @@
 """The places people know: lakes, chapel and garden, library, sports centre, arenas, track, courts, fields and car parks."""
 import math, random, numpy as np
-import layout as L, ground as G, pieces as P, props as K
+import layout as L, ground as G, pieces as P, props as K, centre
 from pieces import add, box, beam, tube, lathe, flat, walls, plate, placed, loose, words, surface
 PI = math.pi; R = random.Random(5); B = {i: (t, p) for i, t, p in L.buildings}
 CHAPEL, MCAL, ARENA, LIB, THEATRE, STAND, CLUB, ANNEX = 128135092, 30594195, 30594192, 30590078, 30594144, 263883256, 128135829, 255867327; HERO = {CHAPEL, MCAL, ARENA, LIB, THEATRE, STAND, CLUB, 255867323, 255867326, 1026251063, 1568972686}
@@ -211,10 +211,10 @@ def garden():
         with placed(a + PI * 29.8 / 180, *at(u, v), low(*at(u, v))): K.bench()
 
 # ------------------------------------------------------------------ the big buildings
-def glazed(p, z0, z1, bay=1.6, mat='glass', frame='darkmetal'):
+def glazed(p, z0, z1, bay=1.6, mat='glass', frame='darkmetal', closed=True):
     """Curtain wall: glass with real mullions."""
-    p = P.ccw(p); top = z1 if callable(z1) else (lambda x, y: z1)
-    for a, b in zip(p, p[1:] + p[:1]):
+    p = P.ccw(p) if closed else p; top = z1 if callable(z1) else (lambda x, y: z1)
+    for a, b in zip(p, p[1:] + (p[:1] if closed else [])):
         l = math.dist(a, b)
         if l < .3: continue
         n = max(1, round(l / bay)); nx, ny = (b[1] - a[1]) / l * .05, -(b[0] - a[0]) / l * .05; q = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]; add(mat, [(x, y, z0) for x, y in q] + [(x, y, top(x, y)) for x, y in q], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)])
@@ -222,11 +222,14 @@ def glazed(p, z0, z1, bay=1.6, mat='glass', frame='darkmetal'):
         for h in np.arange(z0 + .1, min(top(*a), top(*b)) - .3, 1.7): beam((a[0] + nx, a[1] + ny, h), (b[0] + nx, b[1] + ny, h), .1, .05, frame, solid=False)
 def mcal():
     t, p = B[MCAL]; z = lambda x, y: 7.6 + 1.5 * math.sin((y + 212) * 2 * PI / 46 + (x + 120) * .012) + .9 * math.sin((x + 165) * 2 * PI / 70) + (1.2 if y > -300 else 0) * max(0, min(1, (y + 300) / 12)); q = P.ccw(p); a = G.inner(q, .6); a = q
-    grown = side(q + q[:1], -1.7)[:-1]; grown = [tuple(np.clip(np.array(v), np.array(u) - 2.6, np.array(u) + 2.6)) for u, v in zip(q, grown)]; surface(grown, z, 'seam_white', 2.6, under='glulam', thick=.45); glazed(q, -.1, lambda x, y: z(x, y) - .4, 2.2)
+    grown = side(q + q[:1], -1.7)[:-1]; grown = [tuple(np.clip(np.array(v), np.array(u) - 2.6, np.array(u) + 2.6)) for u, v in zip(q, grown)]; surface(grown, z, 'seam_white', 2.6, under='spruce', thick=.45); x0, ym, hw, hh = centre.DOOR; top = lambda x, y: z(x, y) - .4
+    i = next(i for i, (u, v) in enumerate(zip(q, q[1:] + q[:1])) if abs(u[0] - x0) < 1 and abs(v[0] - x0) < 1 and min(u[1], v[1]) < ym < max(u[1], v[1])); u, v = q[i], q[(i + 1) % len(q)]; on = lambda y: (u[0] + (v[0] - u[0]) * (y - u[1]) / (v[1] - u[1]), y); s = 1 if v[1] > u[1] else -1; d0, d1 = on(ym - s * hw), on(ym + s * hw)
+    glazed([d1] + q[i + 1:] + q[:i + 1] + [d0], -.1, top, 2.2, 'clear', closed=False); glazed([d0, d1], hh, top, 2.3, 'clear', closed=False); [beam((x, y, -.1), (x, y, hh + .1), .12, .16, 'darkmetal') for x, y in (d0, d1)]; beam((*d0, hh), (*d1, hh), .16, .14, 'darkmetal'); centre.build(q, z); [shrub('laurel', x, y, .62, z=h) for x, y, h in centre.GREENS]
     for u, v in zip(q, q[1:] + q[:1]):                      # timber beams that carry on outside the glass
         l = math.dist(u, v); n = max(1, round(l / 4.4)); nx, ny = (v[1] - u[1]) / l, -(v[0] - u[0]) / l
-        for i in range(n): x, y = u[0] + (v[0] - u[0]) * (i + .5) / n, u[1] + (v[1] - u[1]) * (i + .5) / n; beam((x - nx * .1, y - ny * .1, z(x, y) - .75), (x + nx * 1.5, y + ny * 1.5, z(x + nx * 1.5, y + ny * 1.5) - .68), .24, .5, 'glulam', solid=False); beam((x + nx * .3, y + ny * .3, -.1), (x + nx * .3, y + ny * .3, z(x, y) - .5), .2, .36, 'glulam')
-    words('MINORU CENTRE FOR ACTIVE LIVING', (-73.5, -268, 3.6), (0, 1, 0), .48, 'white'); box((-76.5, -274.5, -.1), (-73.6, -261.5, .02), 'concrete'); box((-77, -274, 3.3), (-73.4, -262, 3.6), 'glulam'); [box((-74, y - .15, 0), (-73.7, y + .15, 3.3), 'glulam') for y in (-273.5, -268, -262.5)]
+        for i in range(n):
+            x, y = u[0] + (v[0] - u[0]) * (i + .5) / n, u[1] + (v[1] - u[1]) * (i + .5) / n; beam((x - nx * .1, y - ny * .1, z(x, y) - .75), (x + nx * 1.5, y + ny * 1.5, z(x + nx * 1.5, y + ny * 1.5) - .68), .24, .5, 'glulam', solid=False); door = abs(x - x0) < 1 and abs(y - ym) < hw + .3; beam((x + nx * .3, y + ny * .3, hh + .3 if door else -.1), (x + nx * .3, y + ny * .3, z(x, y) - .5), .2, .36, 'glulam')
+    words('MINORU CENTRE FOR ACTIVE LIVING', (-73.5, -268, 3.6), (0, 1, 0), .48, 'white'); box((-77.1, -274.5, -.1), (-73.6, -261.5, .025), 'concrete'); box((-77, -274, 3.3), (-73.4, -262, 3.6), 'glulam'); [box((-74, y - .15, 0), (-73.7, y + .15, 3.3), 'glulam') for y in (-273.6, -267.6, -262.5)]
 def arenas():
     t, p = B[ARENA]; z = lambda x, y: 5.4 + (1 - min(1, abs(x - 62) / 20)) * 2.2 if x < 81.9 else 6.4 + (1 - min(1, abs(x - 103) / 21)) * 4.6; q = P.ccw(p); walls(q, -.2, 3.0, 'render_white'); walls(q, 3.0, lambda x, y: z(x, y) - .2, 'cream'); surface(side(q + q[:1], -.7)[:-1], z, 'seam_brown', 2.4, under='royal', thick=.35)
     for u, v in zip(q, q[1:] + q[:1]):
@@ -411,4 +414,4 @@ def horizon():
 def build():
     for f in (lakes, chapel, garden, mcal, arenas, library, others, sports, cars, furniture, horizon): f()
 def greenery(): return GREEN
-def extra(): return dict(walls=[[*map(lambda v: round(float(v), 2), (*a, *b, z, h))] for a, b, z, h in WALL], spray=SPRAY, start=[-36, 350.5, -PI / 2])
+def extra(): return dict(walls=[[*map(lambda v: round(float(v), 2), (*a, *b, z, h))] for a, b, z, h in WALL], spray=SPRAY + centre.SPRAY, **centre.extra(), start=[-36, 350.5, -PI / 2])

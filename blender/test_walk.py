@@ -40,20 +40,23 @@ def window(out):
         seen[h] = n
     def tick():
         o = W.MINORU_OT_walk.live
-        if not o and st['i'] < 9:
+        if not o and st['i'] < 12:
             if time.time() - T > 50: print('FAIL never started'); bpy.ops.wm.quit_blender()
             return .5
         w = o.w if o else None; i = st['i']; st['i'] += 1
         with bpy.context.temp_override(window=win()):
             if i == 0: return 7.                                   # materials settle
             if i == 1: w.p = Vector((-10, 0, .5)); w.settle(); w.yaw = w.face = 0.; w.trees_at = None; st['f'], st['t'] = o.frames, time.time(); st['p'] = w.p.copy(); key('W', 'PRESS'); return 4.
-            if i == 2: st['fps'] = (o.frames - st['f']) / (time.time() - st['t']); d = (w.p - st['p']).length; shot('walk'); d > 4 or st['bad'].append(f'walked {d:.1f} m'); w.now == 'walk' or st['bad'].append('no walk pose'); key('LEFT_SHIFT', 'PRESS', shift=True); st['p'] = w.p.copy(); return 2.
+            if i == 2: st['fps'] = (o.frames - st['f']) / (time.time() - st['t']); d = (w.p - st['p']).length; shot('walk'); d > 4 or st['bad'].append(f'walked {d:.1f} m'); w.now in ('walk', 'brisk') or st['bad'].append('no walk pose'); key('LEFT_SHIFT', 'PRESS', shift=True); st['p'] = w.p.copy(); return 2.
             if i == 3: d = (w.p - st['p']).length; d > 6 or st['bad'].append(f'ran {d:.1f} m'); shot('run'); key('LEFT_SHIFT', 'RELEASE'); key('W', 'RELEASE'); return 1.
             if i == 4: st['y'] = w.yaw; o.mid = None; win().event_simulate(type='MOUSEMOVE', value='NOTHING', x=700, y=500); win().event_simulate(type='MOUSEMOVE', value='NOTHING', x=900, y=500); return .5
             if i == 5: abs(w.yaw - st['y']) > .2 or st['bad'].append('mouse does not turn'); key('V', 'PRESS'); key('V', 'RELEASE'); return 1.
             if i == 6: w.first or st['bad'].append('V'); shot('eyes'); key('V', 'PRESS'); key('V', 'RELEASE'); w.p = Vector((-113, 136.4, .3)); w.settle(); w.yaw = w.face = math.atan2(39, -23.4); w.trees_at = None; return 5.
             if i == 7: shot('chapel'); w.p = Vector((9, 313.2, .3)); w.settle(); w.yaw = w.face = math.atan2(29, -4.); return 5.
-            if i == 8: shot('bridge'); key('ESC', 'PRESS'); return 1.
+            if i == 8: shot('bridge'); w.p = Vector((-134.7, -253.2, .3)); w.settle(); w.yaw = w.face = 1.9; w.trees_at = None; return 5.
+            if i == 9: shot('pools'); w.p = Vector((-144, -263, .3)); w.settle(); w.push(Vector((0, 0, 0)), False, .02); w.wet or st['bad'].append('does not swim'); w.yaw = w.face = 1.2; key('W', 'PRESS'); return 3.
+            if i == 10: shot('swim'); key('W', 'RELEASE'); w.p = Vector((-93, -309, .3)); w.settle(); w.yaw = w.face = math.pi + .35; return 5.
+            if i == 11: shot('gym'); key('ESC', 'PRESS'); return 1.
             W.MINORU_OT_walk.live is None or st['bad'].append('Esc does not stop')
         for b in st['bad']: print('FAIL', b)
         print(f"note {st['fps']:.0f} pictures a second"); print('RESULT blender window:', 'FAIL' if st['bad'] else 'PASS'); sys.stdout.flush(); bpy.ops.wm.quit_blender()

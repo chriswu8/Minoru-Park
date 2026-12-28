@@ -2,6 +2,7 @@ class_name Park
 extends Node3D
 ## The park itself: ground and buildings, trees in three levels of detail, grass, water, sun and sky.
 
+const INSIDE := 2                # drawing layer of everything indoors
 const NEAR := 34.0
 const MID := 105.0
 const GROUND := ["grass", "path", "concrete", "pavers", "kerb", "asphalt", "turf", "blue", "clay", "court", "courtgreen", "rubber", "sand", "bed", "green"]
@@ -49,6 +50,22 @@ func in_lake(p: Vector3) -> bool:
 	return Geometry2D.is_point_in_polygon(Vector2(p.x, -p.z), shore)
 
 
+## Is this spot on the water of one of the swimming pools?
+var tanks := []
+func in_pool(p: Vector3) -> bool:
+	if absf(p.y) > 0.5:
+		return false
+	if tanks.is_empty():
+		for q: Array in data.pools:
+			tanks.append(PackedVector2Array(q.map(func(v): return Vector2(v[0], v[1]))))
+	return tanks.any(func(t): return Geometry2D.is_point_in_polygon(Vector2(p.x, -p.z), t))
+
+
+## Is this spot inside the Centre for Active Living?
+func indoors(p: Vector3, margin := 0.0) -> bool:
+	return data.centre.rooms.any(func(r): return p.x > r[0] - margin and p.x < r[2] + margin and -p.z > r[1] - margin and -p.z < r[3] + margin)
+
+
 ## Height of the ground at a map position, for the strollers.
 var pixels: Image
 func height(g: Vector2) -> float:
@@ -68,10 +85,13 @@ func material(n: String) -> Material:
 	var d: Dictionary = data.materials[n]
 	var m := ShaderMaterial.new()
 	if d.get("water", 0):
+		var pool: bool = d.water > 1             # chlorinated and clear, or the green of the lake
 		m.shader = load("res://shaders/water.gdshader")
-		m.set_shader_parameter("deep", Color(0.10, 0.13, 0.085))
-		m.set_shader_parameter("clear", 1.1)
-		m.set_shader_parameter("wave", 0.55)
+		m.set_shader_parameter("deep", Color(0.05, 0.42, 0.55) if pool else Color(0.10, 0.13, 0.085))
+		m.set_shader_parameter("clear", 7.0 if pool else 1.1)
+		m.set_shader_parameter("wave", 1.1 if pool else 0.55)
+	elif d.get("clear", 0):
+		m.shader = load("res://shaders/glass.gdshader")
 	elif d.get("net", 0):
 		m.shader = load("res://shaders/net.gdshader")
 		m.set_shader_parameter("tint", Vector3(d.tint[0], d.tint[1], d.tint[2]))
@@ -108,13 +128,16 @@ func _model() -> void:
 		c.owner = null
 		for i in c.mesh.get_surface_count():
 			c.set_surface_override_material(i, material(data.parts[String(c.name)][i]))
+		if String(c.name).ends_with("_in"):
+			c.layers = INSIDE            # the sun does not reach these
+			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if String(c.name).begins_with("s_"):
 			c.create_trimesh_collision()
 			# solid from both sides, or thin fences only half stop you
 			(c.get_child(0).get_child(0) as CollisionShape3D).shape.backface_collision = true
 		else:
 			var far: float = c.get_aabb().size.length()
-			c.visibility_range_end = 0.0 if far > 400.0 or "water" in data.parts[String(c.name)] or "hill" in data.parts[String(c.name)] else 230.0
+			c.visibility_range_end = 90.0 if String(c.name).ends_with("_in") else 0.0 if far > 400.0 or "water" in data.parts[String(c.name)] or "hill" in data.parts[String(c.name)] else 230.0
 		add_child(c)
 	root.queue_free()
 	# railings and star-bed fences stop you without costing any drawing
@@ -371,6 +394,7 @@ func _sky() -> void:
 	sun.light_color = Color(1.0, 0.95, 0.87)
 	sun.light_energy = 2.1
 	sun.light_angular_distance = 0.5
+	sun.light_cull_mask = 0xFFFFF & ~INSIDE
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.05
 	sun.shadow_normal_bias = 1.4

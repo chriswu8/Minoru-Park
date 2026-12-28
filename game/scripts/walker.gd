@@ -1,12 +1,18 @@
 class_name ParkWalker
 extends CharacterBody3D
 ## You: walk, run, hop, climb steps.  The camera follows behind and can be swung around with the mouse.
+## The surface of a swimming pool carries you, so stepping in turns walking into swimming and any side is a way out.
 
-const WALK := 3.2
+const WALK := 2.4
+const SWIM := 1.4
+const SPRINT := 2.4              # fast swimming
 const RUN := 10.0
 const STEP := 0.40
 var park: Park
 var person: Person
+var swimmer: Person
+var wet := false
+var tall := 1.62                 # height of the eyes above the feet
 var camera := Camera3D.new()
 var yaw := 0.0
 var pitch := -0.10
@@ -36,6 +42,12 @@ func _ready() -> void:
 	person = Person.new()
 	person.top_level = true
 	add_child(person)
+	swimmer = Person.new(Centre.outfit("swim", RandomNumberGenerator.new(), Color(0.44, 0.255, 0.17)), "active")
+	swimmer.top_level = true
+	swimmer.visible = false
+	add_child(swimmer)
+	for p: Person in [person, swimmer]:
+		p.body.layers = 1 | Park.INSIDE
 	camera.top_level = true
 	camera.fov = 60
 	camera.near = 0.08
@@ -79,7 +91,8 @@ func _physics_process(dt: float) -> void:
 		return
 	var i := Input.get_vector("left", "right", "forward", "back")
 	var v := Vector3(i.x, 0, i.y).rotated(Vector3.UP, yaw)
-	move(v * (RUN if Input.is_action_pressed("run") else WALK), Input.is_action_just_pressed("jump"), dt)
+	var fast := Input.is_action_pressed("run")
+	move(v * ((SPRINT if fast else SWIM) if wet else (RUN if fast else WALK)), Input.is_action_just_pressed("jump") and not wet, dt)
 
 
 func move(want: Vector3, jump: bool, dt: float) -> void:
@@ -129,6 +142,7 @@ func move(want: Vector3, jump: bool, dt: float) -> void:
 		velocity = Vector3.ZERO
 	elif is_on_floor():
 		dry = global_position
+	wet = is_on_floor() and park.in_pool(global_position)
 	global_position.x = clampf(global_position.x, -392.0, 412.0)
 	global_position.z = clampf(global_position.z, -432.0, 512.0)
 
@@ -184,13 +198,19 @@ func _process(dt: float) -> void:
 	var v := Vector2(velocity.x, velocity.z)
 	if v.length() > 0.3:
 		facing = lerp_angle(facing, atan2(-v.x, -v.y), 1.0 - exp(-9.0 * dt))
-	person.global_position = Vector3(p.x, smooth_y, p.z)
-	person.rotation.y = facing
-	person.show_speed(v.length())
-	person.visible = not first
+	person.visible = not first and not wet
+	swimmer.visible = not first and wet
+	var shown := swimmer if wet else person
+	shown.global_position = Vector3(p.x, smooth_y, p.z)
+	shown.rotation.y = facing
+	if wet:
+		shown.show_swim(v.length())
+	else:
+		shown.show_speed(v.length())
+	tall = lerpf(tall, (0.35 if first else 0.7) if wet else 1.62, 1.0 - exp(-5.0 * dt))
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	look(stick * 2.2 * dt)
-	var eye := Vector3(p.x, smooth_y + 1.62, p.z)
+	var eye := Vector3(p.x, smooth_y + tall, p.z)
 	var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
 	if first:
 		camera.global_transform = Transform3D(b, eye)

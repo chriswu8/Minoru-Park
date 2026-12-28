@@ -9,6 +9,6 @@ for f in glob.glob(R + '/assets/tex/*.jpg'): once(f, 1 if f.endswith('_nor.jpg')
 for n in ('leaves', 'far'): once(f'{R}/assets/{n}.png', 2, 'true')
 once(R + '/world/site.exr', 2, mip='false', mode=0); [once(f, 2, 'true', mip='false') for f in glob.glob(R + '/assets/skies/*.exr')]
 if os.path.exists(R + '/assets/map.png'): once(R + '/assets/map.png', 2, mode=0)
-for f, anim in ((R + '/world/park.glb', 'false'), (R + '/assets/trees.glb', 'false'), (R + '/assets/person.glb', 'true'), (R + '/assets/goose.glb', 'true')):
+for f, anim in ((R + '/world/park.glb', 'false'), (R + '/assets/trees.glb', 'false'), *((f'{R}/assets/{n}.glb', 'true') for n in ('person', 'active', 'casual')), (R + '/assets/goose.glb', 'true')):
     p = f + '.import'
     if not os.path.exists(p) or 'generate_lods=false' not in open(p).read(): open(p, 'w').write(f'[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[params]\n\nmeshes/ensure_tangents=true\nmeshes/generate_lods=false\nmeshes/create_shadow_meshes=true\nmeshes/light_baking=0\nmeshes/force_disable_compression=true\nskins/use_named_skins=true\nanimation/import={anim}\nanimation/fps=30\nmaterials/extract=0\n')

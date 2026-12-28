@@ -1,11 +1,13 @@
-"""Paints the park's own surface pictures (asphalt, turf, brick, windows ...) with numbers only.   blender -b -P make_surfaces.py"""
-import os, bpy, numpy as np
+"""Paints the park's own surface pictures (asphalt, turf, brick, windows ...) with numbers only.   blender -b -P make_surfaces.py [-- names]"""
+import os, sys, bpy, numpy as np
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'game', 'assets', 'tex'); N = 1024; G = np.random.default_rng(5)
 Y, X = np.meshgrid(np.arange(N) / N, np.arange(N) / N, indexing='ij')
+ONLY = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 def noise(f0, f1=None, slope=1., seed=0):
     """Seamless noise between two spatial frequencies, about -1..1."""
     g = np.random.default_rng(seed + int(f0 * 7)); k = np.fft.fftfreq(N) * N; r = np.hypot(*np.meshgrid(k, k)); f1 = f1 or f0 * 3; a = np.where((r >= f0) & (r <= f1), 1 / np.maximum(r, 1) ** slope, 0); q = np.fft.ifft2(np.fft.fft2(g.normal(size=(N, N))) * a).real; return q / (q.std() * 2.2)
 def save(name, rgb, h=None, rough=None, depth=1., linear=False):
+    if ONLY and name not in ONLY: return
     def w(n, a, srgb):
         a = np.clip(a, 0, 1)
         if srgb: a = np.where(a <= .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055)
@@ -44,4 +46,8 @@ def facade(name, wall, sill, glass_h, frame, balcony, seed, bays=4, floors=4, wa
     if balcony: rail = (v < .40) & ~slab & (np.abs(u - .5) < .46); A = np.where(rail[:, :, None], A * .55 + np.asarray(balcony) * .45, A); A = np.where(((np.abs(v - .40) < .010) & (np.abs(u - .5) < .46))[:, :, None], .35, A)
     save(name, A, np.where(gl, 0, 1.) * 2 + slab * 1.5, np.where(gl & ~curtain, .12, .82), 1.)
 facade('tower_brick', (.30, .155, .10), .32, .50, (.6, .6, .58), (.62, .61, .57), 61); facade('tower_white', (.60, .59, .56), .16, .72, (.12, .12, .13), (.32, .42, .43), 63, wall_k=.08); facade('tower_glass', (.20, .24, .26), .09, .84, (.16, .17, .18), None, 65, wall_k=.02); facade('office', (.44, .36, .28), .34, .42, (.10, .10, .10), None, 67, wall_k=.02); facade('house', (.52, .49, .43), .34, .42, (.72, .72, .70), None, 69, wall_k=.26); facade('shop', (.42, .40, .37), .10, .66, (.10, .10, .11), None, 71, floors=3, wall_k=.06)
+# inside the Centre for Active Living: mosaic (2 m), large floor tiles (3 m) and flecked rubber (2 m)
+r, c, u, v, k = cells(20, 20, 0, 71); e = edge(u, v, .07, .07); save('pooltile', col((.52, .74, .80), (1 + .16 * (k - .5) + .02 * s3) * (.72 + .28 * e)), e * 1.2, .35 + .4 * (1 - e), .8)
+r, c, u, v, k = cells(5, 5, 0, 73); e = edge(u, v, .008, .008); save('floortile', col((.47, .46, .43), (1 + .07 * (k - .5) + .03 * s1 + .04 * s3) * (.55 + .45 * e)), e * 1.5, .55 + .3 * (1 - e), .8)
+f = noise(90, 260, 0., 75); fl = np.clip((f - .95) * 5, 0, 1); save('gymfloor', col((.050, .052, .058), 1 + .2 * s1) + col((.10, .20, .30), fl), s1 * .4, .85, .8)
 print('surfaces done')
